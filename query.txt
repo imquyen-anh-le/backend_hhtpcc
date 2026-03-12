@@ -1,0 +1,128 @@
+#1 - User : 
+select USERNAME from Users
+
+select USERNAME from Users
+
+select * from Users
+where Userid = @id 
+
+select * from Users 
+
+select count(*) from Users 
+
+select u.*,a.Apartment_name from Users as u 
+join TenantApartments as ta 
+on u.UserId = ta.UserId
+join Apartments as a
+on a.DepartID = ta.DepartID
+
+select count(*) from Users
+
+#2 - Bills
+select count(*) from Bills 
+where Status = 'Unpaid' 
+
+select sum(TotalAmount) from Bills
+where Status = 'Paid' and Month(BillMonth) = @month 
+
+select avg(TotalAmount) from Bills 
+
+select BillId,Month(BillMonth) as Thang,Year(BillMonth) as Nam,
+ElectricNumber,WaterNumber,RoomFee,InternetFee,GarbageFee,
+ParkingFee,TotalAmount,Status,EOMONTH(BillMonth) HanNop 
+from Bills 
+where UserId = @id 
+
+select Month(b.BillMonth) as Thang,Year(b.BillMonth) as Nam,
+b.TotalAmount,d.RemainingAmount  
+from Bills as b 
+join Debts as d 
+on b.BillId = d.BillId
+
+select sum(TotalAmount) from Bills
+where Status = 'Paid'
+
+select sum(TotalAmount) from Bills
+where Status = 'Paid'
+
+select sum(TotalAmount) from Bills
+where Status = 'Paid' and Month(BillMonth) = @month 
+
+select count(TotalAmount) from Bills
+where Status = 'Unpaid'
+
+select b.BillId,a.Apartment_name,u.Username,
+Month(b.BillMonth) as HoaDonThang,
+b.TotalAmount,EOMONTH(b.BillMonth) as HanTT,b.Status 
+from Bills as b 
+join Users as u
+on u.UserId = b.UserId
+join TenantApartments as ta 
+on b.TenantApartmentId = ta.TenantApartmentId
+join Apartments as a
+on a.DepartID = ta.DepartID
+
+select u.*,u.PaymentId,u.PaidAt,u.AmountPaid,
+b.UserId,b.BillId as HanTT,b.Status 
+from Bills as b 
+join Payments as u
+on u.BillId = b.BillId
+join TenantApartments as ta 
+on b.TenantApartmentId = ta.TenantApartmentId
+join Apartments as a
+on a.DepartID = ta.DepartID
+
+select sum(TotalAmount) from Bills
+where Status = 'Paid' and Month(BillMonth) = @month 
+
+
+#3 - Debts 
+
+select sum(RemainingAmount) from Debts as d
+join Users as u 
+on d.UserId = u.UserId
+where UserId = @id 
+
+select sum(RemainingAmount) from Debts
+where Userid = @id 
+
+select Sum(RemainingAmount) from Debts
+
+select Count(*) from (
+select UserId,count(*) from Debts
+group by UserId) 
+
+select Sum(RemainingAmount) as SumCongNoThang 
+from Debts as d
+join Bills as b
+on b.BillId = d.BillId
+where Month(b.BillMonth) = @month 
+
+#4 - Payments 
+
+select * from Payments
+
+#5 - Complaints 
+
+select * from Complaints
+where userid = @id 
+
+select count(*) from Complaints
+
+select * from Complaints
+
+#6 - ServicePrices
+
+select * from ServicePrices
+
+#7 - AdditionalFees
+
+select * from AdditionalFees
+
+
+#8 - Apartments
+
+select ta.*,a.DepartID,a.Floor,a.Dientich,a.Apartment_name 
+from Apartments as a 
+join TenantApartments as ta 
+on a.DepartID = ta.DepartID

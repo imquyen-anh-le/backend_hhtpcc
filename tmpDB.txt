@@ -1,0 +1,140 @@
+CREATE TABLE Users (
+    UserId          BIGINT IDENTITY(1,1) PRIMARY KEY,
+    Username        NVARCHAR(100) NOT NULL,
+    Phone           VARCHAR(20) NULL,
+    Email           VARCHAR(255) NOT NULL UNIQUE,
+    Role            VARCHAR(20) NOT NULL,
+    Status          VARCHAR(20) NOT NULL DEFAULT 'Active',
+    CreatedAt       DATETIME2 NOT NULL DEFAULT Getdate(),
+    CONSTRAINT CK_Users_Role 
+        CHECK (Role IN ('Admin', 'Tenant')),
+    CONSTRAINT CK_Users_Status 
+        CHECK (Status IN ('Active', 'Inactive'))
+);
+select * from users 
+CREATE TABLE Apartments (
+    DepartID    BIGINT IDENTITY(1,1) PRIMARY KEY,
+    Floor       INT NOT NULL,
+    Status      VARCHAR(20) NOT NULL DEFAULT 'Available',
+    CreatedAt   DATETIME2 NOT NULL DEFAULT Getdate(),
+	apartment_name varchar(10) not null,
+	dientich int check(dientich > 0),
+    CONSTRAINT CK_Apartments_Status
+        CHECK (Status IN ('Available', 'Occupied', 'Maintenance'))
+);
+select * from Apartments
+CREATE TABLE TenantApartments (
+    TenantApartmentId BIGINT IDENTITY(1,1) PRIMARY KEY,
+    UserId            BIGINT NOT NULL,
+    DepartID          BIGINT NOT NULL,
+    ContractType      VARCHAR(20) NOT NULL,
+    RoomPrice         DECIMAL(18,2) NOT NULL,
+    StartDate         DATE NOT NULL,
+    EndDate           DATE NULL,
+    IsActive          BIT NOT NULL DEFAULT 1,
+    CONSTRAINT FK_TenantApartments_User
+        FOREIGN KEY (UserId) REFERENCES Users(UserId),
+    CONSTRAINT FK_TenantApartments_Apartment
+        FOREIGN KEY (DepartID) REFERENCES Apartments(DepartID),
+    CONSTRAINT CK_TenantApartments_ContractType
+        CHECK (ContractType IN ('RENT', 'OWN'))
+);
+select * from TenantApartments
+CREATE TABLE ServicePrices (
+    ServicePriceId BIGINT IDENTITY(1,1) PRIMARY KEY,
+    ServiceType    VARCHAR(20) NOT NULL,
+    UnitPrice      DECIMAL(18,2) NOT NULL,
+    Unit           VARCHAR(20) NOT NULL,
+    IsActive       BIT NOT NULL DEFAULT 1,
+    CONSTRAINT CK_ServicePrices_ServiceType
+        CHECK (ServiceType IN ('ELECTRIC','WATER','INTERNET','GARBAGE'))
+);
+select * from ServicePrices
+CREATE TABLE AdditionalFees (
+    AdditionalFeeId BIGINT IDENTITY(1,1) PRIMARY KEY,
+    Title           NVARCHAR(255) NOT NULL,
+    Amount          DECIMAL(18,2) NOT NULL,
+    ApplyType       VARCHAR(20) NOT NULL,
+    CreatedAt       DATETIME2 NOT NULL DEFAULT Getdate(),
+    CONSTRAINT CK_AdditionalFees_ApplyType
+        CHECK (ApplyType IN ('ONE_ROOM','MULTI_ROOM','ALL'))
+);
+select * from AdditionalFees
+CREATE TABLE Bills (
+    BillId              BIGINT IDENTITY(1,1) PRIMARY KEY,
+    TenantApartmentId   BIGINT NOT NULL,
+    BillMonth           DATE NOT NULL,
+    ElectricNumber      DECIMAL(18,2) DEFAULT 0,
+    WaterNumber         DECIMAL(18,2) DEFAULT 0,
+    RoomFee             DECIMAL(18,2) DEFAULT 0,
+    InternetFee         DECIMAL(18,2) DEFAULT 0,
+    GarbageFee          DECIMAL(18,2) DEFAULT 0,
+    ParkingFee          DECIMAL(18,2) DEFAULT 0,
+    TotalAmount         DECIMAL(18,2) NOT NULL,
+    Status              VARCHAR(20) NOT NULL DEFAULT 'Unpaid',
+    CreatedAt           DATETIME2 NOT NULL DEFAULT Getdate(),
+	UserId				int not null,
+    CONSTRAINT FK_Bills_TenantApartment
+        FOREIGN KEY (TenantApartmentId) 
+        REFERENCES TenantApartments(TenantApartmentId),
+    CONSTRAINT CK_Bills_Status
+        CHECK (Status IN ('Unpaid','Partial','Paid')),
+	CONSTRAINT FK_Bills_Users
+        FOREIGN KEY (UserId) 
+        REFERENCES Users(UserId)
+);
+select * from Bills
+CREATE TABLE BillAdditionalFees (
+    Id              BIGINT IDENTITY(1,1) PRIMARY KEY,
+    BillId          BIGINT NOT NULL,
+    AdditionalFeeId BIGINT NOT NULL,
+    CONSTRAINT FK_BAF_Bill
+        FOREIGN KEY (BillId) REFERENCES Bills(BillId),
+    CONSTRAINT FK_BAF_Fee
+        FOREIGN KEY (AdditionalFeeId) REFERENCES AdditionalFees(AdditionalFeeId)
+);
+select * from BillAdditionalFees
+CREATE TABLE Payments (
+    PaymentId      BIGINT IDENTITY(1,1) PRIMARY KEY,
+    BillId         BIGINT NOT NULL,
+    AmountPaid     DECIMAL(18,2) NOT NULL,
+    PaymentMethod  VARCHAR(20) NOT NULL,
+    PaidAt         DATETIME2 NOT NULL DEFAULT Getdate(),
+    CONSTRAINT FK_Payments_Bill
+        FOREIGN KEY (BillId) REFERENCES Bills(BillId),
+    CONSTRAINT CK_Payments_Method
+        CHECK (PaymentMethod IN ('QR','Bank'))
+);
+select * from Payments
+CREATE TABLE Debts (
+    DebtId          BIGINT IDENTITY(1,1) PRIMARY KEY,
+    BillId          BIGINT NOT NULL,
+    RemainingAmount DECIMAL(18,2) NOT NULL,
+    CreatedAt       DATETIME2 NOT NULL DEFAULT Getdate(),
+    Status          VARCHAR(20) NOT NULL DEFAULT 'Active',
+	UserId			int not null,
+    CONSTRAINT FK_Debts_Bill
+        FOREIGN KEY (BillId) REFERENCES Bills(BillId),
+    CONSTRAINT CK_Debts_Status
+        CHECK (Status IN ('Active','Cleared')),
+	CONSTRAINT FK_Debts_Users
+        FOREIGN KEY (UserId) 
+        REFERENCES Users(UserId)
+);
+select * from Debts
+CREATE TABLE Complaints (
+    ComplaintId BIGINT IDENTITY(1,1) PRIMARY KEY,
+    BillId      BIGINT NOT NULL,
+    UserId      BIGINT NOT NULL,
+    Title       NVARCHAR(255) NOT NULL,
+    Content     NVARCHAR(MAX) NOT NULL,
+    Status      VARCHAR(20) NOT NULL DEFAULT 'Pending',
+    CreatedAt   DATETIME2 NOT NULL DEFAULT Getdate(),
+    CONSTRAINT FK_Complaints_Bill
+        FOREIGN KEY (BillId) REFERENCES Bills(BillId),
+    CONSTRAINT FK_Complaints_User
+        FOREIGN KEY (UserId) REFERENCES Users(UserId),
+    CONSTRAINT CK_Complaints_Status
+        CHECK (Status IN ('Pending','Processing','Resolved'))
+);
+select * from Complaints

@@ -1,0 +1,19 @@
+{
+  "Version": 1,
+  "Hash": "AbS+Mehd8LEag+Npu0jk8rZ8E8EM8OQkpfZP2J+GmlM=",
+  "Source": "QuanLyThuPhiChungCu",
+  "BasePath": "_content/QuanLyThuPhiChungCu",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "QuanLyThuPhiChungCu\\wwwroot",
+      "Source": "QuanLyThuPhiChungCu",
+      "ContentRoot": "C:\\Users\\user\\OneDrive\\C#\\QuanLyThuPhiChungCu\\wwwroot\\",
+      "BasePath": "_content/QuanLyThuPhiChungCu",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": []
+}
